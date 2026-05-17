@@ -1,0 +1,340 @@
+# NeuralPulse — Design Guide
+
+> Uygulamanın mevcut görsel sisteminin detaylı dokümantasyonu.
+> Bu doküman, tüm renk tokenlarını, tipografi kurallarını, bileşen stillerini ve layout yapısını kapsar.
+
+---
+
+## 1. Renk Paleti
+
+### 1.1 Arka Plan Katmanları
+
+Koyu temada derinlik oluşturmak için 4 kademeli arka plan rengi kullanılır. Saf siyah (`#000`) **asla** kullanılmaz — bunun yerine soğuk lacivert-gri tonları tercih edilir.
+
+| Token | Hex | Kullanım Alanı |
+|-------|-----|---------------|
+| `--color-bg-primary` | `#0c0d12` | Sayfa arka planı, ana canvas |
+| `--color-bg-secondary` | `#13141b` | Trend paneli, yan alanlar |
+| `--color-bg-card` | `#191a24` | Kartlar, kutucuklar, içerik blokları |
+| `--color-bg-card-hover` | `#1f2130` | Kart hover durumu |
+| `--color-bg-glass` | `rgba(19,20,27,0.7)` | Glass morphism arka plan (blur ile) |
+
+### 1.2 Vurgu Renkleri (Accent)
+
+7 vurgu rengi vardır. Her birinin belirli bir semantik anlamı ve kullanım bağlamı mevcuttur.
+
+| Token | Hex | Renk | Kullanım |
+|-------|-----|------|---------|
+| `--color-accent-primary` | `#4f8cff` | 🔵 Soğuk Mavi | Ana CTA, aktif tab, linkler, birincil butonlar |
+| `--color-accent-secondary` | `#7c6aef` | 🟣 Mat Mor | Gradient'lerde ikincil renk, Süper Eşleşme vurgusu |
+| `--color-accent-teal` | `#2dd4a8` | 🟢 Deniz Yeşili | Başarı durumu, olumlu duygu, yüksek skor (≥80) |
+| `--color-accent-amber` | `#f0b040` | 🟡 Kehribar | Uyarılar, orta skor (60-79) |
+| `--color-accent-rose` | `#ef6b73` | 🔴 Pastel Kırmızı | Olumsuz duygu, fikir değişimi, hatalar |
+| `--color-accent-orange` | `#e8863a` | 🟠 Turuncu | Komplo/spekülasyon duygusu |
+| `--color-accent-slate` | `#94a3b8` | ⚪ Arduvaz Gri | Nötr durumlar, düşük skor, pasif öğeler |
+
+> [!IMPORTANT]
+> **Gradient kuralı:** Tüm gradient'ler `135deg` açısıyla `primary → secondary` yönünde uygulanır:
+> ```css
+> background: linear-gradient(135deg, #4f8cff, #7c6aef);
+> ```
+
+### 1.3 Metin Renkleri
+
+3 kademeli metin rengi kullanılır. Saf beyaz (`#fff`) **asla doğrudan** kullanılmaz.
+
+| Token | Hex | Kullanım |
+|-------|-----|---------|
+| `--color-text-primary` | `#e8e9ed` | Başlıklar, önemli metinler, kart başlıkları |
+| `--color-text-secondary` | `#9a9bb0` | Açıklama metinleri, özet paragraflar, tag'ler |
+| `--color-text-muted` | `#5c5d72` | Alt bilgiler, tarihler, yardımcı metinler |
+
+### 1.4 Kenarlık (Border)
+
+| Token | Değer | Kullanım |
+|-------|-------|---------|
+| `--color-border-subtle` | `rgba(255,255,255,0.07)` | Kartlar, bölüm ayırıcılar, varsayılan kenar |
+| `--color-border-active` | `rgba(79,140,255,0.35)` | Hover durumu, odaklanmış input |
+
+---
+
+## 2. Tipografi
+
+### 2.1 Font Yığını
+
+| Kullanım | Font | Fallback |
+|----------|------|----------|
+| **Genel metin** | Inter | system-ui, -apple-system, sans-serif |
+| **Kod / Teknik** | JetBrains Mono | ui-monospace, monospace |
+
+Fontlar Google Fonts üzerinden `index.html`'de yüklenir:
+```html
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+```
+
+### 2.2 Font Boyut Hiyerarşisi
+
+| Öğe | Boyut | Ağırlık | Kullanım Yeri |
+|-----|-------|---------|--------------|
+| Sayfa başlığı | `text-3xl` (30px) | 700 (bold) | Landing page "NeuralPulse" |
+| Board başlığı | `text-lg` (18px) | 700 (bold) | Video başlığı, "Knowledge Graph" |
+| Kart başlığı | `text-sm` (14px) | 600 (semibold) | Atomik not başlıkları |
+| Gövde metin | `text-xs` (12px) | 400 (normal) | Kart özetleri, açıklamalar |
+| Tag / Badge | `text-[11px]` | 500 (medium) | Duygu etiketleri, skor badge'leri |
+| Alt bilgi | `text-[10px]` | 400-500 | Yorum sayısı, küme açıklamaları |
+| Mikro metin | `text-[9px]` | 400 | Segment açıklamaları |
+
+---
+
+## 3. Boşluk ve Boyut Sistemi
+
+### 3.1 Padding / Gap Standardları
+
+| Bağlam | Değer |
+|--------|-------|
+| Kart iç padding | `p-4` (16px) |
+| Panel bölümler arası | `mb-4` (16px) |
+| Panel iç padding | `p-4` (16px) |
+| Sayfa kenar boşluk | `px-6` (24px) |
+| Grid kartlar arası | `14px` |
+| Tag'ler arası | `gap-1.5` (6px) |
+
+### 3.2 Köşe Yuvarlaklığı
+
+| Öğe | Değer |
+|-----|-------|
+| Kartlar | `rounded-xl` (12px) |
+| Butonlar | `rounded-lg` (8px) |
+| Tag chip'ler | `rounded-full` (9999px) |
+| Logo ikon | `rounded-xl` (12px) |
+| İç bloklar (referans, segment) | `rounded-lg` (8px) |
+
+---
+
+## 4. Bileşen Stili Kataloğu
+
+### 4.1 Kart (AtomicNoteCard)
+
+```
+┌─────────────────────────────────┐
+│ ★ SÜPER EŞLEŞME           [95] │  ← Gradient glow border
+│                                 │
+│ Kart Başlığı                    │  ← text-sm, semibold, text-primary
+│                                 │
+│ Özet paragraf metni burada      │  ← text-xs, text-secondary
+│ birkaç satır devam eder...      │
+│                                 │
+│ [Analitik] [#CIA] [#Teknoloji]  │  ← Tag chip'ler
+│                                 │
+│ > 2 kaynak yorum                │  ← Genişletilebilir bölüm
+└─────────────────────────────────┘
+```
+
+- **Arka plan:** `--color-bg-card` (`#191a24`)
+- **Kenarlık:** `--color-border-subtle` (1px solid)
+- **Hover:** `translateY(-1px)`, `box-shadow: 0 6px 20px rgba(0,0,0,0.25)`, border → `--color-border-active`
+- **Süper Eşleşme:** `::before` pseudo-element ile gradient glow, `opacity: 0.4`, `blur(4px)`
+
+### 4.2 Engagement Skor Badge
+
+Kart sağ üst köşesinde, 40x40px kare, rounded-lg:
+
+| Skor Aralığı | Renk | Arka Plan |
+|-------------|------|-----------|
+| ≥ 80 | `#2dd4a8` (teal) | `rgba(45,212,168,0.12)` → `rgba(79,140,255,0.12)` |
+| 60-79 | `#f0b040` (amber) | `rgba(240,176,64,0.12)` → `rgba(232,134,58,0.12)` |
+| < 60 | `#94a3b8` (slate) | `rgba(148,163,184,0.08)` |
+
+### 4.3 Tag Chip
+
+```css
+padding: 2px 10px;
+border-radius: 9999px;
+font-size: 0.68rem;
+font-weight: 500;
+border: 1px solid rgba(255,255,255,0.06);
+background: rgba(255,255,255,0.03);
+color: var(--color-text-secondary);
+```
+
+Duygu etiketleri ek olarak kendi rengini alır (bakınız Bölüm 6).
+
+### 4.4 Progress Bar
+
+```css
+/* Track */
+height: 5px;
+border-radius: 3px;
+background: rgba(255,255,255,0.05);
+
+/* Fill */
+transition: width 1s cubic-bezier(0.4, 0, 0.2, 1);
+```
+
+### 4.5 Glass Morphism
+
+İki kademe mevcuttur:
+
+| Sınıf | Arka Plan | Blur | Kullanım |
+|-------|-----------|------|---------|
+| `.glass` | `rgba(19,20,27,0.7)` | 20px | Navbar (normal), input alanı |
+| `.glass-strong` | `rgba(19,20,27,0.88)` | 30px | Navbar (scroll sonrası), tooltip |
+
+### 4.6 Gradient Text
+
+Logo ve başlıklar için kullanılan animasyonlu gradient metin:
+
+```css
+background: linear-gradient(135deg, #4f8cff, #7c6aef);
+background-size: 200% 200%;
+animation: gradient-shift 5s ease infinite;
+-webkit-background-clip: text;
+-webkit-text-fill-color: transparent;
+```
+
+---
+
+## 5. Layout Sistemi
+
+### 5.1 Navbar
+
+- **Yükseklik:** 64px sabit
+- **Konum:** `fixed top-0`, z-index 50
+- **Yapı:** 3 bölge — Logo (sol), Tab'lar (orta), Durum+Reset (sağ)
+- **Aktif tab:** Gradient arka plan + `box-shadow: 0 4px 15px rgba(79,140,255,0.25)`
+- **Pasif tab:** Saydam, `text-secondary`, hover'da `bg-white/5`
+
+### 5.2 Board View — İki Panelli Düzen
+
+```
+┌──────────────── Navbar (64px, fixed) ─────────────────┐
+├───────────────────────────────────────┬────────────────┤
+│                                       │                │
+│  Board Header (video başlığı)         │                │
+│                                       │   Trend Panel  │
+│  ┌─────────┐ ┌─────────┐             │   (380px)      │
+│  │ Kart 1  │ │ Kart 2  │             │                │
+│  └─────────┘ └─────────┘             │  Fikir Değişimi│
+│  ┌─────────┐ ┌─────────┐             │  Duygu Dağılımı│
+│  │ Kart 3  │ │ Kart 4  │             │  Öne Çıkanlar  │
+│  └─────────┘ └─────────┘             │  Kitle Tepki   │
+│  Notes Grid (auto-fill, min 340px)    │  Segmentasyon  │
+│  Scrollable                           │  Trendler      │
+│                                       │  AI Önerileri  │
+├───────────────────────────────────────┴────────────────┤
+```
+
+- **Sol alan (notes):** `flex: 1`, scrollable, grid `repeat(auto-fill, minmax(340px, 1fr))`
+- **Sağ panel (trend):** `width: 380px`, sabit, `border-left`, `bg-secondary`
+- **Toplam yükseklik:** `calc(100vh - 80px)`
+
+### 5.3 Graph View
+
+- Tam ekran canvas (`flex-1`)
+- Üst bar: Küme filtre chip'leri
+- Sol alt: Küme açıklamaları legendı (glass panel)
+- Tooltip: Hover'da `position: fixed`, glass-strong arka plan
+
+### 5.4 Landing Page
+
+- Dikey ortalanmış (`min-h-screen flex items-center justify-center`)
+- İçerik genişliği: `max-w-2xl` (672px)
+- Logo ikonu: 64x64px, gradient arka plan, pulse-glow animasyonu
+
+---
+
+## 6. Duygu Renk Eşleştirmesi (Sentiment Colors)
+
+Atomik not kartlarında kullanılan 8 duygu kategorisi:
+
+| Duygu | Türkçe | Metin Rengi | Arka Plan |
+|-------|--------|-------------|-----------|
+| `positive` | Olumlu | `#2dd4a8` | `rgba(45,212,168,0.1)` |
+| `negative` | Olumsuz | `#ef6b73` | `rgba(239,107,115,0.1)` |
+| `neutral` | Nötr | `#94a3b8` | `rgba(148,163,184,0.1)` |
+| `curious` | Meraklı | `#4f8cff` | `rgba(79,140,255,0.1)` |
+| `skeptical` | Şüpheci | `#9b8afb` | `rgba(124,106,239,0.1)` |
+| `analytical` | Analitik | `#7c6aef` | `rgba(124,106,239,0.1)` |
+| `informative` | Bilgilendirici | `#4f8cff` | `rgba(79,140,255,0.1)` |
+| `conspiratorial` | Komplo | `#e8863a` | `rgba(232,134,58,0.1)` |
+
+---
+
+## 7. Animasyon Envanteri
+
+| İsim | Süre | Easing | Etki | Kullanım |
+|------|------|--------|------|---------|
+| `fadeIn` | 350ms | ease-out | Y +6px → 0, opacity 0→1 | Kartlar, paneller, genel giriş |
+| `slideInRight` | 400ms | ease-out | X +16px → 0, opacity 0→1 | Trend paneli |
+| `pulse-glow` | 3s | ease-in-out, infinite | Box-shadow genişleme | Landing page logo ikonu |
+| `gradient-shift` | 5s | ease, infinite | Background-position kayması | Gradient metin animasyonu |
+
+**Kart stagger animasyonu:** Her kart `animationDelay: index * 50ms` ile kademeli görünür.
+
+---
+
+## 8. Graph Görselleştirme Spesifikasyonu
+
+### 8.1 Düğüm Boyutları
+
+| Düğüm Tipi | Yarıçap | Hesaplama |
+|------------|---------|-----------|
+| Küme düğümü | 20px sabit | — |
+| Not düğümü | 6-13px | `6 + (engagementScore / 15)` |
+| Hover hit area | +4-10px | Tıklama kolaylığı için genişletilmiş |
+
+### 8.2 Düğüm Render
+
+- **Küme düğümü:** Daire + saydam fill (`color + "20"`) + stroke (`color + "60"`) + ortalanmış metin
+- **Not düğümü:** Radial gradient fill + ince stroke
+- **Süper Eşleşme:** Ek glow halesi + `★` sembolü
+- **Etiketler:** `globalScale > 0.8` olduğunda veya hover'da görünür, sözcük kaydırma destekli
+
+### 8.3 Bağlantı (Link) Render
+
+| Tip | Renk | Kalınlık | Opaklık | Parçacıklar |
+|-----|------|----------|---------|-------------|
+| Not↔Not | `#7c6aef` | `strength * 2` | 0.15 | 2 adet, hız 0.005 |
+| Not↔Küme | Küme rengi | 0.5px | 0.06 | Yok |
+
+### 8.4 Küme Paleti (Gemini AI çıktısında kullanılan)
+
+| Küme | Renk |
+|------|------|
+| Teknoloji Analizi | `#6366f1` |
+| Etik & Mahremiyet | `#fb7185` |
+| Komplo & Spekülasyon | `#f97316` |
+| İçerik & Eğitim | `#34d399` |
+| Soğuk Savaş Tarihi | `#22d3ee` |
+
+> [!NOTE]
+> Küme renkleri Gemini AI prompt'unda tanımlıdır ve her analiz farklı renkler döndürebilir. Yukarıdaki palette AI'a gönderilen öneri renklerdir.
+
+---
+
+## 9. İkon Sistemi
+
+Tüm ikonlar **inline SVG** olarak kullanılır. Harici ikon kütüphanesi yoktur.
+
+| İkon | Boyut | strokeWidth | Kullanım |
+|------|-------|-------------|---------|
+| Logo (katmanlı) | 20px | 2.5 | Navbar |
+| Tab ikonları | 18px | 2 | Tahta/Graph geçişi |
+| Yıldız (engagement) | 12px | 2 | Süper eşleşme badge |
+| Chevron | 12px | 2.5 | Kaynak yorum açma |
+| Trend ok (rise/decline) | 14px | 2.5 | Trend insight kartları |
+| Ampul | 14px | 2 | AI önerileri başlığı |
+| Göz | 14px | 2 | Fikir değişimi başlığı |
+| Nabız | 16px | 2 | Kitle analizi başlığı |
+| Geri alma | 12px | 2.5 | "Yeni Analiz" butonu |
+
+---
+
+## 10. Tasarım İlkeleri
+
+1. **Katmanlı derinlik:** Arka plan → Kart → Hover → Glow şeklinde kademeli z-derinliği
+2. **Düşük kontrast kenarlıklar:** `rgba(255,255,255,0.07)` — göze batmayan ama alanları ayıran
+3. **Renk tutarlılığı:** Her accent renk sadece kendi bağlamında kullanılır (teal=olumlu, rose=olumsuz)
+4. **Mikro-animasyonlar:** Hover'da `translateY(-1px)` ile hafif yükselme, 250ms geçiş
+5. **Okunabilirlik:** Koyu arka planda metin kontrastı WCAG AA standardını karşılar
+6. **Bilgi hiyerarşisi:** Başlık → Özet → Tag → Detay sırasıyla dikkat yönlendirmesi
